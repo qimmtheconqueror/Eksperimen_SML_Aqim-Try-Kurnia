@@ -1,0 +1,30 @@
+name: Preprocessing dataset
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - namadataset_raw/**
+      - preprocessing/automate_Aqim-Try-Kurnia.py
+      - requirements.txt
+      - .github/workflows/preprocessing.yml
+
+permissions:
+  contents: read
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.12.7
+      - run: uv pip install -r requirements.txt
+      - run: uv run --no-project python preprocessing/automate_Aqim-Try-Kurnia.py
+      - run: uv run --no-project python preprocessing/automate_Aqim-Try-Kurnia.py --validate-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telco-preprocessed
+          path: preprocessing/namadataset_preprocessing/
+          if-no-files-found: error
